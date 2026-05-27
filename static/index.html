@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GymLog 💪</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --primary:#1565C0;
+  --primary-light:#1976D2;
+  --primary-bg:#E3F2FD;
+  --accent:#E65100;
+  --accent-bg:#FFF3E0;
+  --success:#2E7D32;
+  --success-bg:#E8F5E9;
+  --danger:#C62828;
+  --danger-bg:#FFEBEE;
+  --bg:#F0F4F8;
+  --card:#FFFFFF;
+  --text:#1A1A1A;
+  --text2:#555;
+  --border:#DDE1E7;
+  --shadow:0 2px 8px rgba(0,0,0,.10);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic','맑은 고딕',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;}
+
+/* ── Header ── */
+.hdr{background:var(--primary);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.25);}
+.hdr-logo{font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+.hdr-sub{font-size:11px;opacity:.75;font-weight:400;}
+.hdr-right{display:flex;gap:6px;}
+.hdr-btn{background:rgba(255,255,255,.2);border:none;color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+
+/* ── Nav tabs ── */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--border);position:sticky;top:52px;z-index:99;}
+.tab{flex:1;padding:11px 4px;text-align:center;font-size:13px;font-weight:600;color:var(--text2);border-bottom:3px solid transparent;cursor:pointer;transition:all .2s;}
+.tab.on{color:var(--primary);border-bottom-color:var(--primary);}
+
+/* ── Step bar ── */
+.stepbar{display:flex;align-items:center;padding:10px 14px;background:#fff;border-bottom:1px solid var(--border);gap:0;overflow-x:auto;}
+.step{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.sdot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:var(--border);color:var(--text2);transition:all .25s;}
+.sdot.on{background:var(--primary);color:#fff;box-shadow:0 0 0 3px var(--primary-bg);}
+.sdot.done{background:var(--success);color:#fff;}
+.slbl{font-size:12px;font-weight:600;color:var(--text2);transition:all .25s;}
+.slbl.on{color:var(--primary);}
+.slbl.done{color:var(--success);}
+.sarr{color:var(--border);font-size:11px;margin:0 4px;}
+
+/* ── Crumb ── */
+.crumb{padding:8px 14px;background:var(--primary-bg);font-size:13px;color:var(--primary);display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.crumb b{font-weight:700;}
+.csep{opacity:.5;}
+
+/* ── Section label ── */
+.sec-lbl{padding:14px 14px 6px;font-size:15px;font-weight:800;color:var(--text);}
+.sec-sub{padding:0 14px 10px;font-size:12px;color:var(--text2);}
+
+/* ── Equipment grid ── */
+.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;}
+.eq-btn{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:88px;box-shadow:var(--shadow);}
+.eq-btn:active{background:var(--primary);border-color:var(--primary);color:#fff;transform:scale(.96);}
+.eq-ico{font-size:28px;line-height:1;}
+.eq-name{font-size:14px;font-weight:700;line-height:1.2;}
+.eq-type{font-size:11px;color:var(--text2);}
+.eq-btn:active .eq-type{color:rgba(255,255,255,.75);}
+
+/* ── Exercise list ── */
+.ex-list{padding:6px 14px;display:flex;flex-direction:column;gap:8px;}
+.ex-btn{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:14px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s;min-height:64px;box-shadow:var(--shadow);}
+.ex-btn:active{background:var(--primary);border-color:var(--primary);transform:scale(.98);}
+.ex-info{flex:1;}
+.ex-name{font-size:15px;font-weight:700;}
+.bparts{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;}
+.bp{background:var(--primary-bg);color:var(--primary);font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.ex-btn:active .bp{background:rgba(255,255,255,.25);color:#fff;}
+.ex-arr{color:#ccc;font-size:22px;font-weight:300;}
+.ex-btn:active .ex-arr{color:rgba(255,255,255,.6);}
+
+/* ── Selector (weight / reps) ── */
+.sel-wrap{padding:12px 14px 100px;}
+.val-box{background:linear-gradient(135deg,var(--primary) 0%,#1565C0 100%);color:#fff;border-radius:18px;padding:22px 20px;text-align:center;margin-bottom:14px;box-shadow:0 4px 16px rgba(21,101,192,.35);}
+.val-num{font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px;}
+.val-unit{font-size:17px;opacity:.8;margin-top:3px;font-weight:600;}
+.adj-row{display:flex;gap:8px;margin-bottom:12px;}
+.adj{flex:1;padding:14px 6px;font-size:16px;font-weight:800;border:none;border-radius:12px;cursor:pointer;transition:transform .12s;}
+.adj:active{transform:scale(.93);}
+.adj.m1{background:#FFEBEE;color:#C62828;}
+.adj.m2{background:#FFE0B2;color:#E65100;}
+.adj.p1{background:#E8F5E9;color:#2E7D32;}
+.adj.p2{background:#E3F2FD;color:#1565C0;}
+.pre-lbl{font-size:12px;font-weight:700;color:var(--text2);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px;}
+.pre-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:4px;}
+.pre-btn{padding:13px 6px;font-size:15px;font-weight:700;border:2px solid var(--border);border-radius:12px;background:var(--card);cursor:pointer;text-align:center;transition:all .15s;box-shadow:var(--shadow);}
+.pre-btn:active,.pre-btn.sel{background:var(--primary);border-color:var(--primary);color:#fff;}
+.pre-btn.rec{border-color:var(--accent);color:var(--accent);}
+.pre-btn.rec.sel{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ── Fixed action button ── */
+.fix-btn{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:16px 20px;font-size:17px;font-weight:800;border:none;cursor:pointer;transition:filter .15s;z-index:80;letter-spacing:.3px;}
+.fix-btn:active{filter:brightness(.9);}
+.fix-btn.blue{background:var(--primary);color:#fff;}
+.fix-btn.green{background:var(--success);color:#fff;}
+
+/* ── Back button ── */
+.back{display:flex;align-items:center;gap:6px;background:none;border:none;padding:10px 14px;cursor:pointer;color:var(--primary);font-size:14px;font-weight:700;}
+
+/* ── Add dashed button ── */
+.add-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--card);border:2px dashed var(--border);border-radius:14px;padding:14px;margin:4px 14px;cursor:pointer;color:var(--text2);font-size:14px;font-weight:700;width:calc(100% - 28px);}
+.add-btn:active{background:var(--bg);}
+
+/* ── Today sets ── */
+.today-wrap{padding:8px 14px 90px;}
+.set-card{background:var(--card);border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);border:1px solid var(--border);}
+.snum{background:var(--primary);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.sinfo{flex:1;min-width:0;}
+.sname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sdetail{font-size:12px;color:var(--text2);margin-top:2px;}
+.sval{font-size:17px;font-weight:800;color:var(--primary);white-space:nowrap;}
+.sacts{display:flex;gap:2px;flex-shrink:0;}
+.sact{background:none;border:none;padding:6px 7px;cursor:pointer;font-size:16px;border-radius:8px;}
+
+/* ── Body part summary ── */
+.bp-summary{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 10px;}
+.bps-item{background:var(--primary-bg);color:var(--primary);font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;}
+
+/* ── History ── */
+.hist-date{padding:14px 14px 5px;font-size:14px;font-weight:800;color:var(--primary);display:flex;align-items:center;gap:6px;}
+.hist-cnt{background:var(--primary-bg);color:var(--primary);font-size:11px;padding:2px 8px;border-radius:20px;font-weight:700;}
+.hist-tbl{width:calc(100% - 28px);margin:0 14px 12px;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);}
+.hist-tbl th{background:var(--primary);color:#fff;padding:9px 10px;font-size:12px;text-align:left;}
+.hist-tbl td{padding:9px 10px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.hist-tbl tr:last-child td{border-bottom:none;}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:50px 20px;color:var(--text2);}
+.empty-ico{font-size:52px;margin-bottom:12px;}
+.empty-t{font-size:16px;font-weight:700;}
+.empty-s{font-size:13px;margin-top:6px;line-height:1.5;}
+
+/* ── Modal ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.modal{background:var(--card);border-radius:22px 22px 0 0;padding:22px 18px 28px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;}
+.modal-t{font-size:18px;font-weight:800;margin-bottom:16px;}
+.minput{width:100%;padding:13px 14px;font-size:16px;border:2px solid var(--border);border-radius:12px;margin-bottom:10px;outline:none;font-family:inherit;}
+.minput:focus{border-color:var(--primary);}
+.mbtns{display:flex;gap:8px;margin-top:4px;}
+.mbtn{flex:1;padding:14px;font-size:15px;font-weight:700;border:none;border-radius:12px;cursor:pointer;font-family:inherit;}
+.mbtn.cancel{background:var(--bg);color:var(--text);}
+.mbtn.ok{background:var(--primary);color:#fff;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(10px);background:#212121;color:#fff;padding:11px 20px;border-radius:24px;font-size:14px;font-weight:700;z-index:300;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Next-set bar (shown after save) ── */
+.next-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;z-index:81;}
+.next-bar button{flex:1;padding:16px;font-size:15px;font-weight:800;border:none;cursor:pointer;}
+.next-bar .nb-same{background:var(--success);color:#fff;}
+.next-bar .nb-other{background:var(--primary);color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <div>
+    <div class="hdr-logo">💪 GymLog</div>
+    <div class="hdr-sub" id="hdr-date"></div>
+  </div>
+  <div class="hdr-right">
+    <button class="hdr-btn" onclick="switchTab('today')">오늘 운동</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab on" id="tab-workout" onclick="switchTab('workout')">운동 기록</div>
+  <div class="tab" id="tab-today" onclick="switchTab('today')">오늘의 운동</div>
+  <div class="tab" id="tab-history" onclick="switchTab('history')">히스토리</div>
+</div>
+
+<!-- ═══════════════ WORKOUT VIEW ═══════════════ -->
+<div id="view-workout">
+
+  <!-- Step indicator -->
+  <div class="stepbar" id="stepbar">
+    <div class="step"><div class="sdot on" id="sd1">1</div><span class="slbl on" id="sl1">기구</span></div>
+    <span class="sarr">›</span>
+    <div class="step"><div class="sdot" id="sd2">2</div><span class="slbl" id="sl2">운동</span></div>
+    <span class="sarr">›</span>
+    <div class="step"><div class="sdot" id="sd3">3</div><span class="slbl" id="sl3">무게</span></div>
+    <span class="sarr">›</span>
+    <div class="step"><div class="sdot" id="sd4">4</div><span class="slbl" id="sl4">횟수</span></div>
+  </div>
+
+  <!-- STEP 1: Equipment -->
+  <div id="s1">
+    <div class="sec-lbl">운동기구 선택</div>
+    <div class="eq-grid" id="eq-grid"></div>
+    <button class="add-btn" onclick="openModal('eq')">＋ 운동기구 추가</button>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- STEP 2: Exercise -->
+  <div id="s2" style="display:none">
+    <button class="back" onclick="gotoStep(1)">‹ 뒤로</button>
+    <div class="crumb" id="crumb2"></div>
+    <div class="sec-lbl">운동 선택</div>
+    <div class="ex-list" id="ex-list"></div>
+    <button class="add-btn" onclick="openModal('ex')">＋ 운동 추가</button>
+    <div style="height:20px;"></div>
+  </div>
+
+  <!-- STEP 3: Weight -->
+  <div id="s3" style="display:none">
+    <button class="back" onclick="gotoStep(2)">‹ 뒤로</button>
+    <div class="crumb" id="crumb3"></div>
+    <div class="sel-wrap">
+      <div class="val-box">
+        <div class="val-num" id="w-num">0</div>
+        <div class="val-unit">kg</div>
+      </div>
+      <div class="adj-row">
+        <button class="adj m1" onclick="adjW(-5)">−5</button>
+        <button class="adj m2" onclick="adjW(-2.5)">−2.5</button>
+        <button class="adj p1" onclick="adjW(2.5)">+2.5</button>
+        <button class="adj p2" onclick="adjW(5)">+5</button>
+      </div>
+      <div class="pre-lbl">이전 무게 (kg)</div>
+      <div class="pre-grid" id="w-recent"></div>
+      <div class="pre-lbl">빠른 선택 (kg)</div>
+      <div class="pre-grid" id="w-common"></div>
+    </div>
+    <button class="fix-btn blue" onclick="gotoStep(4)">다음: 횟수 입력 →</button>
+  </div>
+
+  <!-- STEP 4: Reps -->
+  <div id="s4" style="display:none">
+    <button class="back" onclick="gotoStep(3)">‹ 뒤로</button>
+    <div class="crumb" id="crumb4"></div>
+    <div class="sel-wrap">
+      <div class="val-box">
+        <div class="val-num" id="r-num">10</div>
+        <div class="val-unit">회</div>
+      </div>
+      <div class="adj-row">
+        <button class="adj m1" onclick="adjR(-3)">−3</button>
+        <button class="adj m2" onclick="adjR(-1)">−1</button>
+        <button class="adj p1" onclick="adjR(1)">+1</button>
+        <button class="adj p2" onclick="adjR(3)">+3</button>
+      </div>
+      <div class="pre-lbl">이전 횟수</div>
+      <div class="pre-grid" id="r-recent"></div>
+      <div class="pre-lbl">빠른 선택</div>
+      <div class="pre-grid" id="r-common"></div>
+    </div>
+    <button class="fix-btn green" onclick="saveSet()">✓ 세트 저장</button>
+  </div>
+
+</div>
+
+<!-- ═══════════════ TODAY VIEW ═══════════════ -->
+<div id="view-today" style="display:none">
+  <div class="sec-lbl" id="today-lbl">오늘의 운동</div>
+  <div id="today-bp" class="bp-summary"></div>
+  <div class="today-wrap" id="today-sets"></div>
+</div>
+
+<!-- ═══════════════ HISTORY VIEW ═══════════════ -->
+<div id="view-history" style="display:none">
+  <div class="sec-lbl">운동 히스토리 (최근 30일)</div>
+  <div id="hist-content"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ── Modals ── -->
+<!-- Add Equipment -->
+<div class="overlay" id="modal-eq" style="display:none" onclick="closeModal('eq')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-t">운동기구 추가</div>
+    <input class="minput" id="eq-name" placeholder="운동기구 이름 (예: 레그 프레스 머신)">
+    <select class="minput" id="eq-type">
+      <option value="machine">머신 🏋️</option>
+      <option value="cable">케이블 🔗</option>
+      <option value="barbell">바벨/스미스 🏋️‍♂️</option>
+      <option value="dumbbell">덤벨 💪</option>
+      <option value="cardio">유산소 🏃</option>
+      <option value="bodyweight">맨몸 🤸</option>
+    </select>
+    <div class="mbtns">
+      <button class="mbtn cancel" onclick="closeModal('eq')">취소</button>
+      <button class="mbtn ok" onclick="addEquipment()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Exercise -->
+<div class="overlay" id="modal-ex" style="display:none" onclick="closeModal('ex')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-t">운동 추가</div>
+    <input class="minput" id="ex-name" placeholder="운동 이름 (예: 케이블 로우)">
+    <input class="minput" id="ex-bp" placeholder="운동 부위 (예: 등, 광배근)">
+    <div class="mbtns">
+      <button class="mbtn cancel" onclick="closeModal('ex')">취소</button>
+      <button class="mbtn ok" onclick="addExercise()">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Set -->
+<div class="overlay" id="modal-edit" style="display:none" onclick="closeModal('edit')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-t">세트 수정</div>
+    <input class="minput" id="edit-w" type="number" placeholder="무게 (kg)" step="0.5" min="0">
+    <input class="minput" id="edit-r" type="number" placeholder="횟수" min="1">
+    <input type="hidden" id="edit-id">
+    <div class="mbtns">
+      <button class="mbtn cancel" onclick="closeModal('edit')">취소</button>
+      <button class="mbtn ok" onclick="saveEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const S = {
+  step: 1,
+  eq: null,    // {id, name, type}
+  ex: null,    // {id, name, bodyParts}
+  hist: null,  // exercise history from API
+  weight: 0,
+  reps: 10,
+};
+
+const COMMON_W = [5,7.5,10,12.5,15,17.5,20,22.5,25,27.5,30,35,40,45,50,55,60,70,80,90,100];
+const COMMON_R = [5,6,8,10,12,15,20,25,30];
+const TYPE_ICO = {machine:'🏋️', cable:'🔗', barbell:'🏋️‍♂️', dumbbell:'💪', cardio:'🏃', bodyweight:'🤸'};
+const TYPE_LBL = {machine:'머신', cable:'케이블', barbell:'바벨', dumbbell:'덤벨', cardio:'유산소', bodyweight:'맨몸'};
+
+// ── Init ───────────────────────────────────────────────────────────────────
+(async function init() {
+  const now = new Date();
+  document.getElementById('hdr-date').textContent =
+    now.toLocaleDateString('ko-KR', {month:'long', day:'numeric', weekday:'short'});
+  await loadEquipment();
+})();
+
+// ── Equipment ──────────────────────────────────────────────────────────────
+async function loadEquipment() {
+  const list = await api('/api/equipment');
+  const grid = document.getElementById('eq-grid');
+  grid.innerHTML = list.map(e => `
+    <button class="eq-btn" onclick="pickEquipment(${e.id},'${esc(e.name)}','${e.type}')">
+      <span class="eq-ico">${TYPE_ICO[e.type]||'🏋️'}</span>
+      <span class="eq-name">${esc(e.name)}</span>
+      <span class="eq-type">${TYPE_LBL[e.type]||e.type}</span>
+    </button>`).join('');
+}
+
+async function pickEquipment(id, name, type) {
+  S.eq = {id, name, type};
+  const exs = await api(`/api/equipment/${id}/exercises`);
+  renderExercises(exs);
+  gotoStep(2);
+}
+
+// ── Exercises ──────────────────────────────────────────────────────────────
+function renderExercises(list) {
+  document.getElementById('ex-list').innerHTML = list.map(e => `
+    <button class="ex-btn" onclick="pickExercise(${e.id},'${esc(e.name)}','${esc(e.body_parts||'')}')">
+      <div class="ex-info">
+        <div class="ex-name">${esc(e.name)}</div>
+        <div class="bparts">${(e.body_parts||'').split(',').filter(Boolean)
+          .map(b=>`<span class="bp">${b.trim()}</span>`).join('')}</div>
+      </div>
+      <span class="ex-arr">›</span>
+    </button>`).join('');
+}
+
+async function pickExercise(id, name, bodyParts) {
+  S.ex = {id, name, bodyParts};
+  S.hist = await api(`/api/exercises/${id}/history`);
+
+  // Pre-fill from last session
+  if (S.hist.last_weights.length) S.weight = S.hist.last_weights.at(-1);
+  else S.weight = 0;
+  if (S.hist.last_reps.length) S.reps = S.hist.last_reps.at(-1);
+  else S.reps = 10;
+
+  renderWeightUI();
+  gotoStep(3);
+}
+
+// ── Weight UI ──────────────────────────────────────────────────────────────
+function renderWeightUI() {
+  document.getElementById('w-num').textContent = fmtW(S.weight);
+
+  const recW = S.hist ? S.hist.last_weights : [];
+  const recSet = new Set(recW);
+
+  document.getElementById('w-recent').innerHTML = recW.length
+    ? recW.map(w=>`<button class="pre-btn rec${S.weight===w?' sel':''}" onclick="setW(${w})">${fmtW(w)}</button>`).join('')
+    : '<span style="color:var(--text2);font-size:12px;grid-column:span 4">이전 기록 없음</span>';
+
+  // Nearby + common weights (excluding recent)
+  const nearby = new Set();
+  COMMON_W.forEach(w=>nearby.add(w));
+  if (S.weight>0) [-10,-7.5,-5,-2.5,2.5,5,7.5,10].forEach(d=>{
+    const w=Math.round((S.weight+d)*4)/4;
+    if(w>0) nearby.add(w);
+  });
+  const filtered = [...nearby].filter(w=>!recSet.has(w)).sort((a,b)=>a-b).slice(0,12);
+  document.getElementById('w-common').innerHTML = filtered
+    .map(w=>`<button class="pre-btn${S.weight===w?' sel':''}" onclick="setW(${w})">${fmtW(w)}</button>`).join('');
+}
+
+function setW(w) { S.weight=w; renderWeightUI(); }
+function adjW(d) { S.weight=Math.max(0,Math.round((S.weight+d)*4)/4); renderWeightUI(); }
+
+// ── Reps UI ────────────────────────────────────────────────────────────────
+function renderRepsUI() {
+  document.getElementById('r-num').textContent = S.reps;
+
+  const recR = S.hist ? S.hist.last_reps : [];
+  const recSet = new Set(recR);
+
+  document.getElementById('r-recent').innerHTML = recR.length
+    ? recR.map(r=>`<button class="pre-btn rec${S.reps===r?' sel':''}" onclick="setR(${r})">${r}</button>`).join('')
+    : '<span style="color:var(--text2);font-size:12px;grid-column:span 4">이전 기록 없음</span>';
+
+  document.getElementById('r-common').innerHTML = COMMON_R
+    .filter(r=>!recSet.has(r))
+    .map(r=>`<button class="pre-btn${S.reps===r?' sel':''}" onclick="setR(${r})">${r}</button>`).join('');
+}
+
+function setR(r) { S.reps=r; renderRepsUI(); }
+function adjR(d) { S.reps=Math.max(1,S.reps+d); renderRepsUI(); }
+
+// ── Step navigation ────────────────────────────────────────────────────────
+function gotoStep(n) {
+  S.step = n;
+  [1,2,3,4].forEach(i => {
+    document.getElementById(`s${i}`).style.display = i===n?'block':'none';
+    const dot = document.getElementById(`sd${i}`);
+    const lbl = document.getElementById(`sl${i}`);
+    dot.className = 'sdot' + (i===n?' on':i<n?' done':'');
+    lbl.className = 'slbl' + (i===n?' on':i<n?' done':'');
+    dot.textContent = i<n ? '✓' : i;
+  });
+  updateCrumbs();
+  if (n===3) renderWeightUI();
+  if (n===4) renderRepsUI();
+  window.scrollTo(0,0);
+}
+
+function updateCrumbs() {
+  const c2 = document.getElementById('crumb2');
+  const c3 = document.getElementById('crumb3');
+  const c4 = document.getElementById('crumb4');
+  if (S.eq) {
+    c2.innerHTML = `<b>${esc(S.eq.name)}</b>`;
+    c3.innerHTML = `<b>${esc(S.eq.name)}</b><span class="csep"> › </span><b>${S.ex?esc(S.ex.name):''}</b>`;
+    c4.innerHTML = `<b>${esc(S.eq.name)}</b><span class="csep"> › </span><b>${S.ex?esc(S.ex.name):''}</b><span class="csep"> › </span><b>${fmtW(S.weight)}kg</b>`;
+  }
+}
+
+// ── Save set ───────────────────────────────────────────────────────────────
+async function saveSet() {
+  const body = {exercise_id: S.ex.id, weight: S.weight, reps: S.reps};
+  const res = await fetch('/api/sets', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if (!res.ok) { toast('저장 실패. 다시 시도하세요.'); return; }
+
+  toast(`✓ ${S.ex.name}  ${fmtW(S.weight)}kg × ${S.reps}회  저장!`);
+
+  // Show next-set choice bar briefly then return to exercise list
+  showNextBar();
+}
+
+function showNextBar() {
+  // Remove old bar if any
+  const old = document.getElementById('next-bar');
+  if (old) old.remove();
+
+  const bar = document.createElement('div');
+  bar.className = 'next-bar';
+  bar.id = 'next-bar';
+  bar.innerHTML = `
+    <button class="nb-same" onclick="nextSameExercise()">같은 운동 다음 세트</button>
+    <button class="nb-other" onclick="gotoStep(2);removeNextBar()">다른 운동</button>`;
+  document.body.appendChild(bar);
+}
+
+function removeNextBar() {
+  const b = document.getElementById('next-bar');
+  if (b) b.remove();
+}
+
+function nextSameExercise() {
+  removeNextBar();
+  // Stay on step 3 (weight), refreshed with updated history
+  pickExercise(S.ex.id, S.ex.name, S.ex.bodyParts);
+}
+
+// ── Today's sets ───────────────────────────────────────────────────────────
+async function loadToday() {
+  const sets = await api('/api/sets/today');
+  const container = document.getElementById('today-sets');
+  const lbl = document.getElementById('today-lbl');
+  const bpDiv = document.getElementById('today-bp');
+
+  const today = new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric'});
+  lbl.textContent = `${today} 운동 — ${sets.length}세트`;
+
+  if (!sets.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-ico">🏃</div><div class="empty-t">오늘 운동 기록 없음</div><div class="empty-s">운동 기록 탭에서<br>기구를 선택해 시작하세요!</div></div>`;
+    bpDiv.innerHTML = '';
+    return;
+  }
+
+  // Body part summary
+  const bpCount = {};
+  sets.forEach(s => (s.body_parts||'').split(',').filter(Boolean).forEach(b=>{
+    b=b.trim(); bpCount[b]=(bpCount[b]||0)+1;
+  }));
+  bpDiv.innerHTML = Object.entries(bpCount).sort((a,b)=>b[1]-a[1])
+    .map(([b,c])=>`<span class="bps-item">${b} ×${c}</span>`).join('');
+
+  container.innerHTML = sets.map((s,i)=>`
+    <div class="set-card">
+      <div class="snum">${i+1}</div>
+      <div class="sinfo">
+        <div class="sname">${esc(s.exercise_name)}</div>
+        <div class="sdetail">${esc(s.equipment_name)}${s.body_parts?' · '+s.body_parts:''}</div>
+      </div>
+      <div class="sval">${s.weight!=null?fmtW(s.weight)+'kg':''}${s.weight&&s.reps?' × ':''}${s.reps!=null?s.reps+'회':''}</div>
+      <div class="sacts">
+        <button class="sact" title="수정" onclick="openEdit(${s.id},${s.weight},${s.reps})">✏️</button>
+        <button class="sact" title="삭제" onclick="delSet(${s.id})">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function openEdit(id, w, r) {
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-w').value = w ?? '';
+  document.getElementById('edit-r').value = r ?? '';
+  openModal('edit');
+}
+
+async function saveEdit() {
+  const id = document.getElementById('edit-id').value;
+  const w = parseFloat(document.getElementById('edit-w').value);
+  const r = parseInt(document.getElementById('edit-r').value);
+  await fetch(`/api/sets/${id}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({weight:isNaN(w)?null:w, reps:isNaN(r)?null:r})
+  });
+  closeModal('edit');
+  toast('수정되었습니다');
+  loadToday();
+}
+
+async function delSet(id) {
+  if (!confirm('이 세트를 삭제하시겠습니까?')) return;
+  await fetch(`/api/sets/${id}`, {method:'DELETE'});
+  toast('삭제되었습니다');
+  loadToday();
+}
+
+// ── History ────────────────────────────────────────────────────────────────
+async function loadHistory() {
+  const hist = await api('/api/history?days=30');
+  const container = document.getElementById('hist-content');
+  const dates = Object.keys(hist).sort().reverse();
+  if (!dates.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-ico">📊</div><div class="empty-t">기록 없음</div><div class="empty-s">운동을 시작하면<br>여기에 기록됩니다</div></div>`;
+    return;
+  }
+  container.innerHTML = dates.map(d => {
+    const sets = hist[d];
+    return `
+      <div class="hist-date">${fmtDate(d)} <span class="hist-cnt">${sets.length}세트</span></div>
+      <table class="hist-tbl">
+        <thead><tr><th>운동</th><th>무게</th><th>횟수</th><th>부위</th></tr></thead>
+        <tbody>${sets.map(s=>`
+          <tr>
+            <td>${esc(s.exercise_name)}</td>
+            <td>${s.weight!=null?fmtW(s.weight)+'kg':'—'}</td>
+            <td>${s.reps!=null?s.reps+'회':'—'}</td>
+            <td>${s.body_parts||'—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }).join('');
+}
+
+// ── Add Equipment ──────────────────────────────────────────────────────────
+async function addEquipment() {
+  const name = document.getElementById('eq-name').value.trim();
+  const type = document.getElementById('eq-type').value;
+  if (!name) { toast('기구 이름을 입력하세요'); return; }
+  await fetch('/api/equipment', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, equipment_type:type})});
+  closeModal('eq');
+  toast(`'${name}' 추가됨`);
+  loadEquipment();
+}
+
+// ── Add Exercise ───────────────────────────────────────────────────────────
+async function addExercise() {
+  const name = document.getElementById('ex-name').value.trim();
+  const bp = document.getElementById('ex-bp').value.trim();
+  if (!name) { toast('운동 이름을 입력하세요'); return; }
+  if (!S.eq) { toast('기구를 먼저 선택하세요'); return; }
+  const res = await fetch('/api/exercises', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name, equipment_id:S.eq.id, body_parts:bp})});
+  const exs = await api(`/api/equipment/${S.eq.id}/exercises`);
+  renderExercises(exs);
+  closeModal('ex');
+  toast(`'${name}' 추가됨`);
+}
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(t) {
+  ['workout','today','history'].forEach(n => {
+    document.getElementById(`tab-${n}`).className = 'tab' + (n===t?' on':'');
+    document.getElementById(`view-${n}`).style.display = n===t?'block':'none';
+  });
+  if (t==='today') loadToday();
+  if (t==='history') loadHistory();
+}
+
+// ── Modal helpers ──────────────────────────────────────────────────────────
+function openModal(name) {
+  document.getElementById(`modal-${name}`).style.display='flex';
+  if (name==='eq') setTimeout(()=>document.getElementById('eq-name').focus(),80);
+  if (name==='ex') setTimeout(()=>document.getElementById('ex-name').focus(),80);
+}
+function closeModal(name) {
+  document.getElementById(`modal-${name}`).style.display='none';
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+let _tt;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(_tt);
+  _tt = setTimeout(()=>el.classList.remove('on'), 2600);
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+async function api(url) {
+  const r = await fetch(url);
+  return r.json();
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtW(w) {
+  if (w === null || w === undefined) return '0';
+  return w % 1 === 0 ? String(w) : String(parseFloat(w.toFixed(2)));
+}
+function fmtDate(d) {
+  return new Date(d).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+}
+
+// Keyboard: Enter submits modals
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (document.getElementById('modal-eq').style.display!=='none') addEquipment();
+    else if (document.getElementById('modal-ex').style.display!=='none') addExercise();
+    else if (document.getElementById('modal-edit').style.display!=='none') saveEdit();
+  }
+});
+</script>
+</body>
+</html>
